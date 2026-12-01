@@ -1,0 +1,9 @@
+[package]
+name = "AdventOfCode2025"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+regex = "*"
+reqwest = "*"
+tokio = { version = "*", features = ["full"] }
