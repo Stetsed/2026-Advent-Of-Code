@@ -1,9 +1,11 @@
 [package]
-name = "AdventOfCode2025"
+name = "AdventOfCode2026"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-regex = "*"
-reqwest = "*"
-tokio = { version = "*", features = ["full"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3

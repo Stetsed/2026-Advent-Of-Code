@@ -1,4 +1,3 @@
-use regex::Regex;
 use std::{
     collections::HashMap,
     fs::File,
@@ -7,7 +6,7 @@ use std::{
     process::exit,
 };
 
-pub async fn run(part: i64) {
+pub fn run(part: i64) {
     let pattern = ['r', 'o', 'y', 'g', 'b', 'v'];
 
     if (part == 1) {
@@ -50,8 +49,8 @@ pub async fn run(part: i64) {
                 steps += 5;
                 counter += (counts[i] - 1);
             } else {
-                for b in i + 1..counts.len() {
-                    if (counts[b] > 0) {
+                for b in counts.iter().skip(i + 1) {
+                    if (*b > 0) {
                         steps -= 1;
                         break;
                     }

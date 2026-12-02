@@ -1,4 +1,3 @@
-use regex::Regex;
 use std::{collections::HashMap, fs::File, io::Read, process::exit};
 
 pub async fn run(part: i64) {
