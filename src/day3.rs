@@ -73,16 +73,6 @@ pub fn run(part: i64) {
                             }
                         }
                     }
-                }
-            }
-        }
-
-        // To calculate the sideways squares we need to look at an angle and then repeat our earlier
-        // jump algorithm.
-        for row in 0..field.len() - 1 {
-            for column in 0..field[row].len() - 1 {
-                if (field[row][column]) {
-                    // We need to search all possible diagonals
                     for row_check in row + 1..total_lines {
                         for column_check in column + 1..line_length {
                             if (field[row_check][column_check]) {
@@ -91,22 +81,17 @@ pub fn run(part: i64) {
                                 if (row_check as i32 + horizontal_distance as i32
                                     - vertical_distance as i32
                                     >= 0
-                                    && row_check + horizontal_distance < total_lines
                                     && column_check as i32
                                         - vertical_distance as i32
                                         - horizontal_distance as i32
-                                        >= 0)
-                                {
-                                    if (field[row_check + horizontal_distance]
+                                        >= 0
+                                    && row_check + horizontal_distance < total_lines
+                                    && field[row_check + horizontal_distance]
                                         [column_check - vertical_distance]
-                                        && field
-                                            [row_check + horizontal_distance - vertical_distance]
-                                            [column_check
-                                                - vertical_distance
-                                                - horizontal_distance])
-                                    {
-                                        square_count += 1;
-                                    }
+                                    && field[row_check + horizontal_distance - vertical_distance]
+                                        [column_check - vertical_distance - horizontal_distance])
+                                {
+                                    square_count += 1;
                                 }
                             }
                         }
