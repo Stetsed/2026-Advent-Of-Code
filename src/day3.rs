@@ -140,9 +140,7 @@ pub fn run(part: i64) {
             for (column, entry) in line.chars().enumerate() {
                 if (entry == '#') {
                     line_vec.push(column);
-                    if (!spot_hashset.insert(Spot { row, column })) {
-                        exit(1)
-                    };
+                    spot_hashset.insert(Spot { row, column });
                 }
             }
             field.push(line_vec);
@@ -171,21 +169,27 @@ pub fn run(part: i64) {
                         }
                     }
                     for further_row in row + 1..total_lines {
-                        for further_column in 0..field[further_row].len() {
-                            if (field[further_row][further_column] > column_number) {
-                                let further_column_number = field[further_row][further_column];
+                        for further_column_number in &field[further_row] {
+                            if (*further_column_number > column_number) {
                                 let horizontal_distance = further_column_number - column_number;
                                 let vertical_distance = further_row - row;
-                                if (spot_hashset.contains(&Spot {
-                                    row: further_row + horizontal_distance,
-                                    column: further_column_number - vertical_distance,
-                                }) && spot_hashset.contains(&Spot {
-                                    row: further_row + horizontal_distance - vertical_distance,
-                                    column: further_column_number
-                                        - vertical_distance
-                                        - horizontal_distance,
-                                })) {
-                                    square_count += 1;
+                                if (!(further_row + horizontal_distance > total_lines
+                                    || ((*further_column_number as i32
+                                        - vertical_distance as i32
+                                        - horizontal_distance as i32)
+                                        < 0)))
+                                {
+                                    if (spot_hashset.contains(&Spot {
+                                        row: further_row + horizontal_distance,
+                                        column: further_column_number - vertical_distance,
+                                    }) && spot_hashset.contains(&Spot {
+                                        row: further_row + horizontal_distance - vertical_distance,
+                                        column: further_column_number
+                                            - vertical_distance
+                                            - horizontal_distance,
+                                    })) {
+                                        square_count += 1;
+                                    }
                                 }
                             }
                         }
