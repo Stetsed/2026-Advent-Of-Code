@@ -130,20 +130,24 @@ pub fn run(part: i64) {
         // means using 2 vec because it reduces complexity later on. Each entry is the point at
         // which it exists
         let mut field: Vec<Vec<usize>> = Vec::new();
-        let mut spot_hashset: HashSet<Spot> = HashSet::new();
+        let mut full_field: Vec<Vec<bool>> = Vec::new();
         let mut line_length = 0;
 
         for (row, line) in input.lines().enumerate() {
             let mut line_vec: Vec<usize> = Vec::new();
+            let mut full_line_vec: Vec<bool> = Vec::new();
             let line = line.unwrap();
             line_length = line.len();
             for (column, entry) in line.chars().enumerate() {
                 if (entry == '#') {
                     line_vec.push(column);
-                    spot_hashset.insert(Spot { row, column });
+                    full_line_vec.push(true);
+                } else if (entry == '.') {
+                    full_line_vec.push(false);
                 }
             }
             field.push(line_vec);
+            full_field.push(full_line_vec);
         }
         let total_lines = field.len();
         let mut square_count = 0;
@@ -153,50 +157,85 @@ pub fn run(part: i64) {
             for column in 0..field[row].len() {
                 let column_number = field[row][column];
                 if (column_number < line_length - 1) {
-                    for column_check in column + 1..field[row].len() {
-                        let distance = field[row][column_check] - field[row][column];
-                        if (row + distance < field.len() && column_number + distance < line_length)
-                        {
-                            if (spot_hashset.contains(&Spot {
-                                row: row + distance,
-                                column: column_number,
-                            }) && spot_hashset.contains(&Spot {
-                                row: row + distance,
-                                column: column_number + distance,
-                            })) {
-                                square_count += 1;
-                            }
-                        }
-                    }
-                    for further_row in row + 1..total_lines {
-                        for further_column_number in &field[further_row] {
-                            if (*further_column_number > column_number) {
-                                let horizontal_distance = further_column_number - column_number;
-                                let vertical_distance = further_row - row;
-                                if (!(further_row + horizontal_distance > total_lines
-                                    || ((*further_column_number as i32
-                                        - vertical_distance as i32
-                                        - horizontal_distance as i32)
-                                        < 0)))
-                                {
-                                    if (spot_hashset.contains(&Spot {
-                                        row: further_row + horizontal_distance,
-                                        column: further_column_number - vertical_distance,
-                                    }) && spot_hashset.contains(&Spot {
-                                        row: further_row + horizontal_distance - vertical_distance,
-                                        column: further_column_number
-                                            - vertical_distance
-                                            - horizontal_distance,
-                                    })) {
-                                        square_count += 1;
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    optimized_regular(
+                        &field,
+                        &full_field,
+                        line_length,
+                        &mut square_count,
+                        row,
+                        column,
+                        column_number,
+                    );
+                    optimized_rotated(
+                        &field,
+                        &full_field,
+                        line_length,
+                        total_lines,
+                        &mut square_count,
+                        row,
+                        column_number,
+                    );
                 }
             }
         }
         println!("{}", square_count);
+    }
+}
+
+fn optimized_regular(
+    field: &[Vec<usize>],
+    full_field: &[Vec<bool>],
+    line_length: usize,
+    square_count: &mut i32,
+    row: usize,
+    column: usize,
+    column_number: usize,
+) {
+    for column_check in column + 1..field[row].len() {
+        let distance = field[row][column_check] - field[row][column];
+        if (row + distance < field.len()
+            && column_number + distance < line_length
+            && full_field[row + distance][column_number]
+            && full_field[row + distance][column_number + distance])
+        {
+            *square_count += 1;
+        }
+    }
+}
+
+fn optimized_rotated(
+    field: &[Vec<usize>],
+    full_field: &[Vec<bool>],
+    line_length: usize,
+    total_lines: usize,
+    square_count: &mut i32,
+    row: usize,
+    column_number: usize,
+) {
+    for (further_row, row_data) in field.iter().enumerate().skip(row + 1) {
+        for further_column_number in row_data {
+            if (*further_column_number > column_number) {
+                let horizontal_distance = further_column_number - column_number;
+                let vertical_distance = further_row - row;
+                // If our distance horizontally grows too much we know we won't be able to continue
+                // because of our limit on the vertical axis.
+                if (further_row + horizontal_distance >= total_lines) {
+                    break;
+                }
+                if ((*further_column_number as i32
+                    - vertical_distance as i32
+                    - horizontal_distance as i32)
+                    >= 0)
+                {
+                    if (full_field[further_row + horizontal_distance]
+                        [further_column_number - vertical_distance]
+                        && full_field[further_row + horizontal_distance - vertical_distance]
+                            [further_column_number - vertical_distance - horizontal_distance])
+                    {
+                        *square_count += 1;
+                    }
+                }
+            }
+        }
     }
 }
