@@ -126,11 +126,11 @@ pub fn run(part: i64) {
     }
     if (part == 3) {
         let input = include_bytes!("../inputs/day3");
-        // We only store the trees here on each row, we want to keep it in rows even though this
-        // means using 2 vec because it reduces complexity later on. Each entry is the point at
-        // which it exists
-        let mut field: Vec<Vec<usize>> = Vec::new();
-        let mut full_field: Vec<Vec<bool>> = Vec::new();
+        // We split this into one that stores only where there are trees and one that stores
+        // everything this allows us to search in a more optimal pattern. And it has a set capacity
+        // because it avoids reallocations
+        let mut field: Vec<Vec<usize>> = Vec::with_capacity(1024);
+        let mut full_field: Vec<Vec<bool>> = Vec::with_capacity(1024);
         let mut line_length = 0;
 
         for (row, line) in input.lines().enumerate() {
@@ -213,27 +213,28 @@ fn optimized_rotated(
     column_number: usize,
 ) {
     for (further_row, row_data) in field.iter().enumerate().skip(row + 1) {
+        let vertical_distance = further_row - row;
         for further_column_number in row_data {
             if (*further_column_number > column_number) {
                 let horizontal_distance = further_column_number - column_number;
-                let vertical_distance = further_row - row;
                 // If our distance horizontally grows too much we know we won't be able to continue
-                // because of our limit on the vertical axis.
-                if (further_row + horizontal_distance >= total_lines) {
+                // because of our limit on the vertical axis so no point continuing to look for a
+                // bigger one. Also if our current column would end up violating the left side
+                // boundary increasing this wouldn't solve that.
+                if (further_row + horizontal_distance >= total_lines
+                    || (*further_column_number as i32
+                        - vertical_distance as i32
+                        - horizontal_distance as i32)
+                        < 0)
+                {
                     break;
                 }
-                if ((*further_column_number as i32
-                    - vertical_distance as i32
-                    - horizontal_distance as i32)
-                    >= 0)
+                if (full_field[further_row + horizontal_distance]
+                    [further_column_number - vertical_distance]
+                    && full_field[further_row + horizontal_distance - vertical_distance]
+                        [further_column_number - vertical_distance - horizontal_distance])
                 {
-                    if (full_field[further_row + horizontal_distance]
-                        [further_column_number - vertical_distance]
-                        && full_field[further_row + horizontal_distance - vertical_distance]
-                            [further_column_number - vertical_distance - horizontal_distance])
-                    {
-                        *square_count += 1;
-                    }
+                    *square_count += 1;
                 }
             }
         }
