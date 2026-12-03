@@ -1,6 +1,6 @@
 use std::{collections::HashMap, fs::File, io::Read, process::exit};
 
-pub async fn run(part: i64) {
+pub fn run(part: i64) {
     let mut input: String = String::new();
     let mut input_amount = File::open("./inputs/day1")
         .unwrap()
