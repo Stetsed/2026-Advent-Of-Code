@@ -134,8 +134,8 @@ pub fn run(part: i64) {
         let mut line_length = 0;
 
         for (row, line) in input.lines().enumerate() {
-            let mut line_vec: Vec<usize> = Vec::new();
-            let mut full_line_vec: Vec<bool> = Vec::new();
+            let mut line_vec: Vec<usize> = Vec::with_capacity(1024);
+            let mut full_line_vec: Vec<bool> = Vec::with_capacity(1024);
             let line = line.unwrap();
             line_length = line.len();
             for (column, entry) in line.chars().enumerate() {
@@ -221,21 +221,38 @@ fn optimized_rotated(
                 // because of our limit on the vertical axis so no point continuing to look for a
                 // bigger one. Also if our current column would end up violating the left side
                 // boundary increasing this wouldn't solve that.
-                if (further_row + horizontal_distance >= total_lines
-                    || (*further_column_number as i32
-                        - vertical_distance as i32
-                        - horizontal_distance as i32)
-                        < 0)
+                let first_subtract_horizontal =
+                    *further_column_number as i64 - vertical_distance as i64;
+                let second_subtract_horizontal =
+                    first_subtract_horizontal - horizontal_distance as i64;
+
+                let first_addition_vertical = further_row + horizontal_distance;
+                if (first_addition_vertical >= total_lines
+                    || (second_subtract_horizontal < 0)
+                    || (first_subtract_horizontal < 0))
                 {
                     break;
                 }
-                if (full_field[further_row + horizontal_distance]
-                    [further_column_number - vertical_distance]
-                    && full_field[further_row + horizontal_distance - vertical_distance]
-                        [further_column_number - vertical_distance - horizontal_distance])
+                let second_subtract_vertical =
+                    first_addition_vertical as i64 - vertical_distance as i64;
+                if (full_field[first_addition_vertical][first_subtract_horizontal as usize]
+                    && full_field[second_subtract_vertical as usize]
+                        [second_subtract_horizontal as usize])
                 {
                     *square_count += 1;
                 }
+                // Cursed UNSAFE version
+                // unsafe {
+                //     if (*(full_field
+                //         .get_unchecked(first_addition_vertical)
+                //         .get_unchecked(first_subtract_horizontal as usize))
+                //         && *(full_field
+                //             .get_unchecked(second_subtract_vertical as usize)
+                //             .get_unchecked(second_subtract_horizontal as usize)))
+                //     {
+                //         *square_count += 1;
+                //     }
+                // }
             }
         }
     }
