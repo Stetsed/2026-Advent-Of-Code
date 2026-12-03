@@ -1,26 +1,34 @@
-use std::{collections::HashMap, fs::File, io::Read, println, process::exit, vec};
+use std::{
+    collections::{HashMap, HashSet},
+    fs::File,
+    io::{BufRead, BufReader, Read},
+    println,
+    process::exit,
+    vec,
+};
 
+#[derive(Hash, Eq, PartialEq, Debug)]
+struct Spot {
+    row: usize,
+    column: usize,
+}
 pub fn run(part: i64) {
-    let mut input: String = String::new();
-    let input_amount = File::open("./inputs/day3")
-        .unwrap()
-        .read_to_string(&mut input);
-
-    // Turn the list into an array we can use, a tree equals true, no tree equals false
-    let mut field: Vec<Vec<bool>> = Vec::new();
-
-    for lines in input.lines() {
-        let mut line_vec: Vec<bool> = Vec::new();
-        for spot in lines.chars() {
-            match spot {
-                '.' => line_vec.push(false),
-                '#' => line_vec.push(true),
-                _ => {}
-            }
-        }
-        field.push(line_vec);
-    }
     if (part == 1) {
+        let input = include_bytes!("../inputs/day3");
+        // Turn the list into an array we can use, a tree equals true, no tree equals false
+        let mut field: Vec<Vec<bool>> = Vec::new();
+
+        for lines in input.lines() {
+            let mut line_vec: Vec<bool> = Vec::new();
+            for spot in lines.unwrap().chars() {
+                match spot {
+                    '.' => line_vec.push(false),
+                    '#' => line_vec.push(true),
+                    _ => {}
+                }
+            }
+            field.push(line_vec);
+        }
         let total_lines = field.len();
         let line_length = field[0].len();
         let mut square_count = 0;
@@ -50,6 +58,21 @@ pub fn run(part: i64) {
         println!("{}", square_count);
     }
     if (part == 2) {
+        let input = include_bytes!("../inputs/day3");
+        // Turn the list into an array we can use, a tree equals true, no tree equals false
+        let mut field: Vec<Vec<bool>> = Vec::new();
+
+        for lines in input.lines() {
+            let mut line_vec: Vec<bool> = Vec::new();
+            for spot in lines.unwrap().chars() {
+                match spot {
+                    '.' => line_vec.push(false),
+                    '#' => line_vec.push(true),
+                    _ => {}
+                }
+            }
+            field.push(line_vec);
+        }
         let total_lines = field.len();
         let line_length = field[0].len();
         let mut square_count = 0;
@@ -91,6 +114,77 @@ pub fn run(part: i64) {
                                     && field[row_check + horizontal_distance - vertical_distance]
                                         [column_check - vertical_distance - horizontal_distance])
                                 {
+                                    square_count += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        println!("{}", square_count);
+    }
+    if (part == 3) {
+        let input = include_bytes!("../inputs/day3");
+        // We only store the trees here on each row, we want to keep it in rows even though this
+        // means using 2 vec because it reduces complexity later on. Each entry is the point at
+        // which it exists
+        let mut field: Vec<Vec<usize>> = Vec::new();
+        let mut spot_hashset: HashSet<Spot> = HashSet::new();
+        let mut line_length = 0;
+
+        for (row, line) in input.lines().enumerate() {
+            let mut line_vec: Vec<usize> = Vec::new();
+            let line = line.unwrap();
+            line_length = line.len();
+            for (column, entry) in line.chars().enumerate() {
+                if (entry == '#') {
+                    line_vec.push(column);
+                    if (!spot_hashset.insert(Spot { row, column })) {
+                        exit(1)
+                    };
+                }
+            }
+            field.push(line_vec);
+        }
+        let total_lines = field.len();
+        let mut square_count = 0;
+
+        // We still need to first calculate the regular squares
+        for row in 0..field.len() - 1 {
+            for column in 0..field[row].len() {
+                let column_number = field[row][column];
+                if (column_number < line_length - 1) {
+                    for column_check in column + 1..field[row].len() {
+                        let distance = field[row][column_check] - field[row][column];
+                        if (row + distance < field.len() && column_number + distance < line_length)
+                        {
+                            if (spot_hashset.contains(&Spot {
+                                row: row + distance,
+                                column: column_number,
+                            }) && spot_hashset.contains(&Spot {
+                                row: row + distance,
+                                column: column_number + distance,
+                            })) {
+                                square_count += 1;
+                            }
+                        }
+                    }
+                    for further_row in row + 1..total_lines {
+                        for further_column in 0..field[further_row].len() {
+                            if (field[further_row][further_column] > column_number) {
+                                let further_column_number = field[further_row][further_column];
+                                let horizontal_distance = further_column_number - column_number;
+                                let vertical_distance = further_row - row;
+                                if (spot_hashset.contains(&Spot {
+                                    row: further_row + horizontal_distance,
+                                    column: further_column_number - vertical_distance,
+                                }) && spot_hashset.contains(&Spot {
+                                    row: further_row + horizontal_distance - vertical_distance,
+                                    column: further_column_number
+                                        - vertical_distance
+                                        - horizontal_distance,
+                                })) {
                                     square_count += 1;
                                 }
                             }
