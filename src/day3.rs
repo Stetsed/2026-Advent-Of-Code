@@ -129,13 +129,13 @@ pub fn run(part: i64) {
         // We split this into one that stores only where there are trees and one that stores
         // everything this allows us to search in a more optimal pattern. And it has a set capacity
         // because it avoids reallocations
-        let mut field: Vec<Vec<usize>> = Vec::with_capacity(1024);
-        let mut full_field: Vec<Vec<bool>> = Vec::with_capacity(1024);
+        let mut field: Vec<Vec<usize>> = Vec::with_capacity(256);
+        let mut full_field: Vec<Vec<bool>> = Vec::with_capacity(256);
         let mut line_length = 0;
 
         for (row, line) in input.lines().enumerate() {
-            let mut line_vec: Vec<usize> = Vec::with_capacity(1024);
-            let mut full_line_vec: Vec<bool> = Vec::with_capacity(1024);
+            let mut line_vec: Vec<usize> = Vec::with_capacity(256);
+            let mut full_line_vec: Vec<bool> = Vec::with_capacity(256);
             let line = line.unwrap();
             line_length = line.len();
             for (column, entry) in line.chars().enumerate() {
