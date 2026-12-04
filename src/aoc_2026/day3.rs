@@ -12,15 +12,14 @@ struct Spot {
     row: usize,
     column: usize,
 }
-pub fn run(part: i64) {
+pub fn run(part: i64, input: &str) -> i64 {
     if (part == 1) {
-        let input = include_bytes!("../inputs/day3");
         // Turn the list into an array we can use, a tree equals true, no tree equals false
         let mut field: Vec<Vec<bool>> = Vec::new();
 
         for lines in input.lines() {
             let mut line_vec: Vec<bool> = Vec::new();
-            for spot in lines.unwrap().chars() {
+            for spot in lines.chars() {
                 match spot {
                     '.' => line_vec.push(false),
                     '#' => line_vec.push(true),
@@ -55,77 +54,8 @@ pub fn run(part: i64) {
                 }
             }
         }
-        println!("{}", square_count);
-    }
-    if (part == 2) {
-        let input = include_bytes!("../inputs/day3");
-        // Turn the list into an array we can use, a tree equals true, no tree equals false
-        let mut field: Vec<Vec<bool>> = Vec::new();
-
-        for lines in input.lines() {
-            let mut line_vec: Vec<bool> = Vec::new();
-            for spot in lines.unwrap().chars() {
-                match spot {
-                    '.' => line_vec.push(false),
-                    '#' => line_vec.push(true),
-                    _ => {}
-                }
-            }
-            field.push(line_vec);
-        }
-        let total_lines = field.len();
-        let line_length = field[0].len();
-        let mut square_count = 0;
-
-        // We still need to first calculate the regular squares
-        for row in 0..field.len() - 1 {
-            for column in 0..field[row].len() - 1 {
-                if (field[row][column]) {
-                    for column_check in column + 1..field[row].len() {
-                        if (field[row][column_check]) {
-                            let distance = column_check - column;
-                            if (row + distance >= total_lines) {
-                                // This means this distance is too great and we wouldn't be able to find
-                                // a square
-                                continue;
-                            }
-                            if (field[row + distance][column]
-                                && field[row + distance][column_check])
-                            {
-                                square_count += 1;
-                            }
-                        }
-                    }
-                    for row_check in row + 1..total_lines {
-                        for column_check in column + 1..line_length {
-                            if (field[row_check][column_check]) {
-                                let horizontal_distance = column_check - column;
-                                let vertical_distance = row_check - row;
-                                if (row_check as i32 + horizontal_distance as i32
-                                    - vertical_distance as i32
-                                    >= 0
-                                    && column_check as i32
-                                        - vertical_distance as i32
-                                        - horizontal_distance as i32
-                                        >= 0
-                                    && row_check + horizontal_distance < total_lines
-                                    && field[row_check + horizontal_distance]
-                                        [column_check - vertical_distance]
-                                    && field[row_check + horizontal_distance - vertical_distance]
-                                        [column_check - vertical_distance - horizontal_distance])
-                                {
-                                    square_count += 1;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        println!("{}", square_count);
-    }
-    if (part == 3) {
-        let input = include_bytes!("../inputs/day3");
+        square_count
+    } else if (part == 2) {
         // We split this into one that stores only where there are trees and one that stores
         // everything this allows us to search in a more optimal pattern. And it has a set capacity
         // because it avoids reallocations
@@ -136,7 +66,6 @@ pub fn run(part: i64) {
         for (row, line) in input.lines().enumerate() {
             let mut line_vec: Vec<usize> = Vec::with_capacity(256);
             let mut full_line_vec: Vec<bool> = Vec::with_capacity(256);
-            let line = line.unwrap();
             line_length = line.len();
             for (column, entry) in line.chars().enumerate() {
                 if (entry == '#') {
@@ -178,7 +107,9 @@ pub fn run(part: i64) {
                 }
             }
         }
-        println!("{}", square_count);
+        square_count
+    } else {
+        panic!("Invalid part provided for day 3 {}", part);
     }
 }
 
@@ -186,7 +117,7 @@ fn optimized_regular(
     field: &[Vec<usize>],
     full_field: &[Vec<bool>],
     line_length: usize,
-    square_count: &mut i32,
+    square_count: &mut i64,
     row: usize,
     column: usize,
     column_number: usize,
@@ -208,7 +139,7 @@ fn optimized_rotated(
     full_field: &[Vec<bool>],
     line_length: usize,
     total_lines: usize,
-    square_count: &mut i32,
+    square_count: &mut i64,
     row: usize,
     column_number: usize,
 ) {
@@ -255,5 +186,89 @@ fn optimized_rotated(
                 // }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use test::Bencher;
+
+    #[test]
+    fn part1_day3_2026_t() {
+        let input1 = "#...#
+                            .....
+                            .....
+                            .....
+                            #...#";
+        let input2 = "#...#
+                            .....
+                            ..#.#
+                            .....
+                            #.#.#";
+        let input3 = "#.#.#
+                            .....
+                            #.#.#
+                            .....
+                            #.#.#";
+
+        let result1 = run(1, &input1.replace("  ", ""));
+        let result2 = run(1, &input2.replace("  ", ""));
+        let result3 = run(1, &input3.replace("  ", ""));
+        assert_eq!(result1, 1);
+        assert_eq!(result2, 2);
+        assert_eq!(result3, 5);
+    }
+
+    #[test]
+    fn part2_day3_2026_t() {
+        let input1 = "#...#
+                            .....
+                            .....
+                            .....
+                            #...#";
+        let input2 = "#..#..#
+                            .......
+                            .......
+                            #..#..#
+                            .......
+                            .......
+                            #..#..#";
+        let input3 = "#######
+                            #######
+                            #######
+                            #######
+                            #######
+                            #######
+                            #######";
+
+        let result1 = run(2, &input1.replace("  ", ""));
+        let result2 = run(2, &input2.replace("  ", ""));
+        let result3 = run(2, &input3.replace("  ", ""));
+        assert_eq!(result1, 1);
+        assert_eq!(result2, 6);
+        assert_eq!(result3, 196);
+    }
+
+    #[bench]
+    fn part1_day3_2026(b: &mut Bencher) {
+        let mut input: String = String::new();
+        if let Ok(mut file) = File::open("./inputs/day3") {
+            file.read_to_string(&mut input);
+        } else {
+            exit(0);
+        }
+        b.iter(|| run(1, &input))
+    }
+
+    #[bench]
+    fn part2_day3_2026(b: &mut Bencher) {
+        let mut input: String = String::new();
+        if let Ok(mut file) = File::open("./inputs/day3") {
+            file.read_to_string(&mut input);
+        } else {
+            exit(0);
+        }
+        b.iter(|| run(2, &input))
     }
 }
