@@ -3,8 +3,14 @@ name = "AdventofCodeStetsed"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
+[dev-dependencies]
+criterion = "0.8.2"
+
 [profile.release]
 lto = true
 codegen-units = 1
 opt-level = 3
+
+[[bench]]
+name = "aoc_2026"
+harness = false
