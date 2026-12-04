@@ -1,22 +1,14 @@
-use std::{
-    collections::HashMap,
-    fs::File,
-    io::{BufReader, Read},
-    ops::Rem,
-    process::exit,
-};
-
 pub fn run(part: i64, input: &str) -> i64 {
     let pattern = ['r', 'o', 'y', 'g', 'b', 'v'];
 
-    if (part == 1) {
+    if part == 1 {
         let mut current_position = 0;
         let mut steps = 0;
-        let mut first = true;
+        let mut first;
 
         for input_char in input.trim_ascii_end().chars() {
             first = true;
-            while (pattern[current_position] != input_char || first) {
+            while pattern[current_position] != input_char || first {
                 steps += 1;
                 current_position += 1;
                 current_position %= 6;
@@ -24,7 +16,7 @@ pub fn run(part: i64, input: &str) -> i64 {
             }
         }
         steps
-    } else if (part == 2) {
+    } else if part == 2 {
         let mut counts = [0, 0, 0, 0, 0, 0];
         for k in input.bytes() {
             match k as char {
@@ -40,12 +32,12 @@ pub fn run(part: i64, input: &str) -> i64 {
         let mut steps: i64 = 0;
         let mut counter: u32 = 0;
         for i in 1..counts.len() {
-            if (counts[i] > 0) {
+            if counts[i] > 0 {
                 steps += 5;
-                counter += (counts[i] - 1);
+                counter += counts[i] - 1;
             } else {
                 for b in counts.iter().skip(i + 1) {
-                    if (*b > 0) {
+                    if *b > 0 {
                         steps -= 1;
                         break;
                     }
@@ -55,7 +47,7 @@ pub fn run(part: i64, input: &str) -> i64 {
         steps += (counts[0] * 6) as i64;
         steps += (counter * 6) as i64;
 
-        let mut current_place = 0;
+        let _current_place = 0;
         steps
     } else {
         panic!("Invalid part received for day 2 {}", part);

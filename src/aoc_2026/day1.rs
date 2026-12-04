@@ -11,12 +11,12 @@ pub fn run(part: i64, input: &str) -> i64 {
     }
     let mut collected: Vec<_> = map.iter().collect();
 
-    if (part == 1) {
+    if part == 1  {
         collected.sort_by(|a, b| (b.1).cmp(a.1));
-    } else if (part == 2) {
+    } else if part == 2  {
         collected.sort_by(|a, b| (a.1).cmp(b.1));
     } else {
         panic!("Invalid part provided for day 1 {}", part);
     }
-    (collected[0].0 * collected[1].0 * collected[2].0)
+    collected[0].0 * collected[1].0 * collected[2].0 
 }

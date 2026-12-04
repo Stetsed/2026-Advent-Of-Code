@@ -1,4 +1,4 @@
-use AdventofCodeStetsed::aoc_2026::*;
+use advent_of_code::aoc_2026::*;
 
 #[test]
 fn part1_day1_2026_t() {
