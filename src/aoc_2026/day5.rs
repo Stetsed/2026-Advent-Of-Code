@@ -37,9 +37,11 @@ pub fn run(part: i64, input: &str) -> i64 {
     if (part == 2) {
         // We need breadth first search instead of depth, because it is simply too large for depth
         let mut current_path_spot = 0;
-        let mut numbers: Vec<i64> = Vec::new();
-        let mut current_value_set: Vec<i64> = Vec::new();
-        let mut next_cycle_values: Vec<i64> = vec![0];
+        let mut numbers: [bool; 10000] = [false; 10000];
+        let mut current_value_set: Vec<i64> = Vec::with_capacity(10000);
+        let mut next_cycle_values: Vec<i64> = Vec::with_capacity(10000);
+        next_cycle_values.push(0);
+
         loop {
             current_value_set.clear();
             current_value_set = next_cycle_values.clone();
@@ -55,8 +57,13 @@ pub fn run(part: i64, input: &str) -> i64 {
                 break;
             }
         }
-
-        numbers.iter().sum::<i64>()
+        let mut sum = 0;
+        for num in numbers.iter().enumerate() {
+            if (*num.1) {
+                sum += num.0;
+            }
+        }
+        sum as i64
     } else {
         panic!("Part is not valid");
     }
@@ -64,7 +71,7 @@ pub fn run(part: i64, input: &str) -> i64 {
 
 fn operation_looping(
     operations: &Vec<Operation<'_>>,
-    numbers: &mut Vec<i64>,
+    numbers: &mut [bool],
     current_value_set: &Vec<i64>,
     next_cycle_values: &mut Vec<i64>,
     any_valid: &mut bool,
@@ -73,9 +80,9 @@ fn operation_looping(
         for num in current_value_set {
             let mut calc = *num;
             (op.function)(&mut calc, op.number1, op.number2);
-            if (calc < 10000 && !numbers.contains(&calc)) {
+            if (calc < 10000 && !numbers[calc as usize]) {
                 next_cycle_values.push(calc);
-                numbers.push(calc);
+                numbers[calc as usize] = true;
                 *any_valid = true;
             }
         }
@@ -153,16 +160,27 @@ fn shift_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
 }
 
 fn octal_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
-    let mut modified = current_value.to_string();
-    *current_value = format!("{:o}", *current_value).parse().unwrap();
+    let mut non_octal = *current_value;
+    let mut octal = 0;
+    let mut loops = 0;
+    while (non_octal > 0) {
+        let remainder = non_octal % 8;
+        non_octal = non_octal.div_floor(8);
+        octal += remainder * 10i64.pow(loops);
+        loops += 1;
+    }
+    *current_value = octal;
 }
 
 fn subsitute_number(current_value: &mut i64, from: i64, to: i64) {
-    let mut modified = current_value.to_string();
-    *current_value = modified
-        .replace(&from.to_string(), &to.to_string())
-        .parse()
-        .unwrap();
+    let mut new_value: i64 = 0;
+    for (n, mut c) in current_value.to_string().chars().rev().enumerate() {
+        if ((c as i64 - 0x30) == from) {
+            c = (to + 0x30) as u8 as char;
+        }
+        new_value += (c as i64 - 0x30) * 10i64.pow(n as u32);
+    }
+    *current_value = new_value;
 }
 
 fn divide_number(current_value: &mut i64, dividing_number: i64, dummy: i64) {
@@ -174,7 +192,5 @@ fn multiply_number(current_value: &mut i64, multiplication_number: i64, dummy: i
 }
 
 fn append_number(current_value: &mut i64, number_selected: i64, dummy: i64) {
-    let mut modified = current_value.to_string();
-    modified.push(number_selected.to_string().remove(0));
-    *current_value = modified.parse().unwrap();
+    *current_value = *current_value * 10 + number_selected;
 }
