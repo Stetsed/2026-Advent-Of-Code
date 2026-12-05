@@ -1,8 +1,8 @@
-// #![allow(dead_code, unused, clippy::collapsible_if)]
-#![feature(test)]
+#![allow(dead_code, unused, clippy::collapsible_if)]
+#![feature(int_roundings)]
 mod aoc_2026;
 pub use crate::aoc_2026::*;
 fn main() {
-    let input = include_str!("../inputs/day4");
-    day4::run(2, input);
+    let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+    day5::run(2, input);
 }
