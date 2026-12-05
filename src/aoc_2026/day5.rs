@@ -1,6 +1,16 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Operations {
+    Append,
+    Multiply,
+    Divide,
+    Replace,
+    Octal,
+    Shift,
+}
+
 #[derive(Debug, Clone, Copy)]
-struct Operation<'a> {
-    name: &'a str,
+struct Operation {
+    optype: Operations,
     function: fn(&mut i64, i64, i64),
     number1: i64,
     number2: i64,
@@ -70,7 +80,7 @@ pub fn run(part: i64, input: &str) -> i64 {
 }
 
 fn operation_looping(
-    operations: &Vec<Operation<'_>>,
+    operations: &Vec<Operation>,
     numbers: &mut [bool],
     current_value_set: &Vec<i64>,
     next_cycle_values: &mut Vec<i64>,
@@ -98,7 +108,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
     let match_shift = "bksp";
     if let Some(capture) = re_append.captures(operation) {
         let op = Operation {
-            name: "Append",
+            optype: Operations::Append,
             function: append_number,
             number1: capture.get(1).unwrap().as_str().parse().unwrap(),
             number2: i64::MAX,
@@ -106,7 +116,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
         operations.push(op);
     } else if let Some(capture) = re_multiply.captures(operation) {
         let op = Operation {
-            name: "Multiply",
+            optype: Operations::Multiply,
             function: multiply_number,
             number1: capture.get(1).unwrap().as_str().parse().unwrap(),
             number2: i64::MAX,
@@ -114,7 +124,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
         operations.push(op);
     } else if let Some(capture) = re_divide.captures(operation) {
         let op = Operation {
-            name: "Divide",
+            optype: Operations::Divide,
             function: divide_number,
             number1: capture.get(1).unwrap().as_str().parse().unwrap(),
             number2: i64::MAX,
@@ -122,7 +132,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
         operations.push(op);
     } else if let Some(capture) = re_substitude.captures(operation) {
         let op = Operation {
-            name: "Substitute",
+            optype: Operations::Replace,
             function: subsitute_number,
             number1: capture.get(1).unwrap().as_str().parse().unwrap(),
             number2: capture.get(2).unwrap().as_str().parse().unwrap(),
@@ -130,7 +140,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
         operations.push(op);
     } else if operation.contains(match_octal) {
         let op = Operation {
-            name: "Octal",
+            optype: Operations::Octal,
             function: octal_number,
             number1: i64::MAX,
             number2: i64::MAX,
@@ -138,7 +148,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
         operations.push(op);
     } else if operation.contains(match_shift) {
         let op = Operation {
-            name: "Shift",
+            optype: Operations::Shift,
             function: shift_number,
             number1: i64::MAX,
             number2: i64::MAX,
@@ -150,16 +160,21 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
 }
 
 fn shift_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
-    let mut modified = current_value.to_string();
-    if modified.len() <= 1 {
+    // If our value is 0..9 then a shift will make it 0, this skips needing to make a string
+    if (*current_value < 10) {
         *current_value = 0;
         return;
     }
+    let mut modified = current_value.to_string();
     modified.pop();
     *current_value = modified.parse().unwrap();
 }
 
 fn octal_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
+    // If our value is 0..8 then our octal value is the same
+    if (*current_value < 9) {
+        return;
+    }
     let mut non_octal = *current_value;
     let mut octal = 0;
     let mut loops = 0;
@@ -173,6 +188,14 @@ fn octal_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
 }
 
 fn subsitute_number(current_value: &mut i64, from: i64, to: i64) {
+    // If our value is 0..9 and it equals our from value, we can switch, if it doesn't we know it
+    // will no-op
+    if (*current_value < 10) {
+        if (*current_value == from) {
+            *current_value = to;
+        }
+        return;
+    }
     let mut new_value: i64 = 0;
     for (n, mut c) in current_value.to_string().chars().rev().enumerate() {
         if ((c as i64 - 0x30) == from) {
@@ -184,10 +207,19 @@ fn subsitute_number(current_value: &mut i64, from: i64, to: i64) {
 }
 
 fn divide_number(current_value: &mut i64, dividing_number: i64, dummy: i64) {
+    if (*current_value <= 1) {
+        *current_value = 0;
+        return;
+    }
     *current_value = current_value.div_floor(dividing_number);
 }
 
 fn multiply_number(current_value: &mut i64, multiplication_number: i64, dummy: i64) {
+    if (*current_value == 0) {
+        return;
+    } else if *current_value == 1 {
+        *current_value = multiplication_number;
+    }
     *current_value *= multiplication_number;
 }
 
